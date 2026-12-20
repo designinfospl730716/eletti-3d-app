@@ -1,0 +1,24 @@
+workflows:
+  eletti-3d-unsigned-ipa:
+    name: ELETTI 3D Unsigned IPA
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Install CocoaPods
+        script: |
+          cd ios
+          pod install --repo-update
+      - name: Build unsigned iOS app
+        script: flutter build ios --release --no-codesign
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r eletti_3d.ipa Payload
+    artifacts:
+      - eletti_3d.ipa
